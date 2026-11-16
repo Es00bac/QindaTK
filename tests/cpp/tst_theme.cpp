@@ -258,8 +258,19 @@ private slots:
             {QStringLiteral("accent"), QVariantMap{{QStringLiteral("default"), QColor(QStringLiteral("#3399ff"))},
                                                    {QStringLiteral("fg"), QColor(QStringLiteral("#000000"))}}},
             {QStringLiteral("type"), QVariantMap{{QStringLiteral("caption"), 9.0}, {QStringLiteral("body"), 10.5}}},
+            // The shape QindaQt publishes: the hue, and the text drawn on it.
+            {QStringLiteral("status"), QVariantMap{
+                {QStringLiteral("success"), QVariantMap{{QStringLiteral("background"), QColor(QStringLiteral("#78d69b"))},
+                                                        {QStringLiteral("foreground"), QColor(QStringLiteral("#000000"))}}},
+                {QStringLiteral("warning"), QVariantMap{{QStringLiteral("background"), QColor(QStringLiteral("#f2c66d"))},
+                                                        {QStringLiteral("foreground"), QColor(QStringLiteral("#000000"))}}},
+                {QStringLiteral("info"), QVariantMap{{QStringLiteral("background"), QColor(QStringLiteral("#83bdf2"))},
+                                                     {QStringLiteral("foreground"), QColor(QStringLiteral("#000000"))}}}}},
         };
         QVERIFY(theme->applyQst(tokens));
+        QCOMPARE(theme->color()->success(), QColor(QStringLiteral("#78d69b")));
+        QCOMPARE(theme->color()->warning(), QColor(QStringLiteral("#f2c66d")));
+        QCOMPARE(theme->color()->info(), QColor(QStringLiteral("#83bdf2")));
         QCOMPARE(theme->color()->bg(), QColor(QStringLiteral("#101010")));
         QCOMPARE(theme->color()->panel(), QColor(QStringLiteral("#202020")));
         QCOMPARE(theme->color()->accent(), QColor(QStringLiteral("#3399ff")));

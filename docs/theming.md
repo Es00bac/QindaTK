@@ -384,7 +384,7 @@ Mapping (`ThemePresets::applyQst`): `bg.base/raised/highest` →
 `bg/surface/panel`; `fg.default/muted/disabled` → `text/textMuted/
 textDisabled`; `accent.default/fg/subtle` → `accent/accentContrast/
 accentSubtle`; `state.hover/pressed`, `focus.ring`, `outline.divider/strong`
-→ `border/borderStrong`; `status.*.fg` → `success/warning/info`;
+→ `border/borderStrong`; `status.*.background` → `success/warning/info`;
 `danger.default/fg`; `type.fontFamily/monoFontFamily` and the point-size
 ramp (`caption`, `body`, `subtitle`, `title`, `display`, converted to
 pixels at 96 dpi; `small`/`medium`/`large`/`micro` interpolated);

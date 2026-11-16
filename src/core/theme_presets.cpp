@@ -380,9 +380,15 @@ bool ThemePresets::applyQst(Theme &theme, const QVariantMap &tokens)
     take(base.accentContrast, colorAt(accent, {"fg", "foreground"}));
     take(base.border, colorAt(outline, {"divider"}));
     take(base.danger, colorAt(danger, {"default", "defaultColor"}));
-    take(base.success, colorAt(status.value(QStringLiteral("success")).toMap(), {"fg", "foreground"}));
-    take(base.warning, colorAt(status.value(QStringLiteral("warning")).toMap(), {"fg", "foreground"}));
-    take(base.info, colorAt(status.value(QStringLiteral("info")).toMap(), {"fg", "foreground"}));
+    // AGENT-CONTRACT (D-365): a QST status pair is {background: the status
+    // hue, foreground: text drawn ON that hue}. The toolkit's roles are the
+    // hue. Taking `foreground` painted every status mark black on dark themes.
+    const auto statusHue = [&status](const char *name) {
+        return colorAt(status.value(QString::fromLatin1(name)).toMap(), {"background", "bg"});
+    };
+    take(base.success, statusHue("success"));
+    take(base.warning, statusHue("warning"));
+    take(base.info, statusHue("info"));
     base.dark = theme.luminance(base.bg) < 0.4;
     derive(theme, base);
 

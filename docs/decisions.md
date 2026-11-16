@@ -2762,3 +2762,18 @@ platforms (`offscreen`, `minimal`) do not follow, which keeps every existing
 test and baseline independent of the host. `Density` and `Theme` keep their
 layouts apart from one appended `bool`; hosts need no rebuild. Literal pixel
 sizes in application QML still do not scale. Tests: `tst_system_text`.
+
+## D-365 — QST status roles take the status hue, not the text drawn on it
+
+**Context.** `applyQst` read `status.<name>.fg` for `success`, `warning` and
+`info`. QindaQt publishes each status as `{background, foreground}`, where
+`background` is the hue and `foreground` is the contrast colour for text
+placed on it, which is black on dark themes. Every bridged application
+therefore drew status marks, coloured values and the telemetry ramps in black
+on a dark panel. It went unseen because no installed application had a
+working token publisher until the QindaQt token session was repaired.
+**Decision.** The three roles take `status.<name>.background` (`bg` accepted).
+There is no fallback to the foreground key: it means something else.
+**Consequences.** Bridged applications show the desktop's green, amber and
+blue. `tst_theme::applyQstMapsRoles` pins the mapping with the published
+shape.
