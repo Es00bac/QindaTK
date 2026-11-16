@@ -115,10 +115,42 @@ checks that the role table and the properties agree.
 | `display` | 20 | first-level headings |
 | `trackingWide` | caption × 0.14 | overline letter spacing |
 | `trackingWider` | caption × 0.18 | wide overline letter spacing |
-| `family`, `monoFamily` | | first installed of Inter, Fira Sans, Noto Sans, DejaVu Sans / IBM Plex Mono, JetBrains Mono, Fira Code, DejaVu Sans Mono; else the system fonts |
+| `family`, `monoFamily` | | the desktop's fonts when [system text](#system-text) is followed; otherwise the first installed of Inter, Fira Sans, Noto Sans, DejaVu Sans / IBM Plex Mono, JetBrains Mono, Fira Code, DejaVu Sans Mono; else the system fonts |
 
-Sizes are pixels (`font.pixelSize`). They scale with density only when
-`Tk.Density.scaleFonts` is true.
+Sizes are pixels (`font.pixelSize`). The values above are the preset's base
+ramp; on a desktop the published sizes follow [system text](#system-text).
+They scale with density only when `Tk.Density.scaleFonts` is true.
+
+### System text
+
+A QindaTK application follows the desktop's text settings without any wiring
+(D-364). `Tk.Theme.font.body` is the size of the application font
+(`QGuiApplication::font()`, which the Qt platform theme supplies from the
+desktop's font size and text scale), in logical pixels, and every other step
+keeps its proportion to `body`: at a 13 pt desktop font (17 px) the preset
+ramp publishes 13/14/16/17/19/20/23/29 instead of 9/10/11/12/13/14/16/20.
+Text-bearing rows grow with it through the minimums described under
+[Density](#density-tkdensity). A change of the desktop setting republishes
+the ramp in running applications.
+
+`family` and `monoFamily` follow the desktop's general and fixed-pitch fonts
+as long as the theme chose them itself. A family named by
+`Tk.Theme.setFontFamilies`, a JSON theme or QST tokens stays until the next
+preset is applied.
+
+| Case | Behaviour |
+| --- | --- |
+| Reference size | a 12 px application font (9 pt at 96 dpi) publishes the base ramp unchanged |
+| QindaQt bridge | a ramp adopted from QST tokens already carries the desktop size and is not scaled again |
+| JSON theme | its authored ramp is scaled so `body` matches the desktop |
+| `Tk.Density.textScale` | multiplies the followed size |
+| Opt out, one application | `Tk.Density.followSystemText = false` restores the authored ramp and families |
+| Headless platforms | `offscreen` and `minimal` do not follow, so tests and image grabs do not depend on the host's settings |
+| `QINDATK_SYSTEM_TEXT` | `0` never follows, `1` follows on every platform (read once per process) |
+| Unusable size | an application font below 6 px or above 96 px is ignored |
+
+Literal `font.pixelSize` values in application QML do not follow anything;
+use the ramp.
 
 ## Ladders
 
@@ -235,6 +267,8 @@ and ignores non-finite values. The effective font factor is `textScale`, or
 `textScale × Density.scale` when `scaleFonts` is enabled. Assigning `1.0`
 resets user text zoom without changing density or `scaleFonts`. For example,
 `Tk.Density.textScale = 1.25` enlarges text by 25% independently of density.
+`followSystemText` (default true) sizes the ramp from the desktop's
+application font first; see [System text](#system-text).
 Spacing stays the same while text-bearing vertical sizes gain the minimums
 described above. Some fixed application widths still crowd or elide content;
 WP-007's full large-text workflow qualification remains open. JSON and QST

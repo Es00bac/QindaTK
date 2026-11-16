@@ -1,6 +1,6 @@
 {
   "_license": "SPDX-License-Identifier: LGPL-3.0-or-later",
-  "generated": "2026-11-11",
+  "generated": "2026-11-15",
   "module": "QindaTK",
   "version": "1.0",
   "types": [
@@ -57491,6 +57491,13 @@
           "default": "",
           "readonly": false,
           "constant": false
+        },
+        {
+          "name": "followSystemText",
+          "type": "bool",
+          "default": "",
+          "readonly": false,
+          "constant": false
         }
       ],
       "signals": [
@@ -78831,6 +78838,41 @@
           "default": "",
           "readonly": false,
           "constant": false
+        },
+        {
+          "name": "bracketedPaste",
+          "type": "bool",
+          "default": "",
+          "readonly": true,
+          "constant": false
+        },
+        {
+          "name": "keyboardFlags",
+          "type": "int",
+          "default": "",
+          "readonly": true,
+          "constant": false
+        },
+        {
+          "name": "alternateScroll",
+          "type": "bool",
+          "default": "",
+          "readonly": true,
+          "constant": false
+        },
+        {
+          "name": "cursorColor",
+          "type": "QString",
+          "default": "",
+          "readonly": true,
+          "constant": false
+        },
+        {
+          "name": "programStatus",
+          "type": "QVariantMap",
+          "default": "",
+          "readonly": true,
+          "constant": false
         }
       ],
       "signals": [
@@ -78849,6 +78891,22 @@
         {
           "name": "bell",
           "parameters": ""
+        },
+        {
+          "name": "modesChanged",
+          "parameters": ""
+        },
+        {
+          "name": "programStatusChanged",
+          "parameters": ""
+        },
+        {
+          "name": "clipboardWriteRequested",
+          "parameters": "const QString &text, bool primarySelection"
+        },
+        {
+          "name": "notificationRequested",
+          "parameters": "const QString &title, const QString &body"
         }
       ],
       "methods": [
@@ -78866,6 +78924,11 @@
           "name": "sendKey",
           "returns": "bool",
           "parameters": "int key, int modifiers = 0, const QString &text = {}"
+        },
+        {
+          "name": "sendKeyEvent",
+          "returns": "bool",
+          "parameters": "int key, int modifiers, const QString &text, int eventType"
         },
         {
           "name": "pasteText",
@@ -78916,6 +78979,21 @@
           "name": "copyText",
           "returns": "QString",
           "parameters": "int firstRow, int lastRow"
+        },
+        {
+          "name": "setCellSize",
+          "returns": "void",
+          "parameters": "int width, int height"
+        },
+        {
+          "name": "programStatusRecords",
+          "returns": "QVariantList",
+          "parameters": ""
+        },
+        {
+          "name": "acknowledgeProgramStatus",
+          "returns": "void",
+          "parameters": ""
         }
       ],
       "enums": {},

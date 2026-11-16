@@ -5,6 +5,7 @@
 # meters, canvas documents and theme.
 set(qindatk_layout_canvas_sources
     core/density.cpp core/density.h
+    core/system_text.cpp core/system_text.h
     core/focus_manager.cpp core/focus_manager.h
     core/dock_model.cpp core/dock_model.h core/dock_model_p.h
     core/dock_model_ops.cpp
@@ -127,5 +128,6 @@ set(qindatk_layout_canvas_sources
     core/canvas_overlay.cpp core/canvas_overlay.h
     core/svg_path.cpp core/svg_path.h
     core/theme.cpp core/theme.h
+    core/theme_motion.cpp
     core/theme_presets.cpp core/theme_presets.h
     core/theme_ramp.cpp core/theme_ramp.h)

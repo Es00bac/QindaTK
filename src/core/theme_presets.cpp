@@ -56,9 +56,12 @@ const std::array<PresetDef, 5> &presetTable()
 }
 
 // Base type ramp in pixels; rescaleFonts republishes it at a factor.
+// `desktopSized`: the ramp came from QST tokens, which already carry the
+// desktop's font size, so the system text size must not scale it again.
 struct FontBase final {
     qreal micro = 9, caption = 10, small = 11, body = 12, medium = 13, large = 14, title = 16,
           display = 20;
+    bool desktopSized = false;
 };
 FontBase g_fontBase;
 
@@ -414,6 +417,7 @@ bool ThemePresets::applyQst(Theme &theme, const QVariantMap &tokens)
         if (caption > 0 && body > 0) {
             g_fontBase.caption = caption;
             g_fontBase.body = body;
+            g_fontBase.desktopSized = true;
             g_fontBase.micro = std::max(8.0, caption - 1);
             g_fontBase.small = (caption + body) / 2;
             g_fontBase.medium = subtitle > 0 ? subtitle : body + 1;
@@ -486,9 +490,10 @@ bool ThemePresets::applyJson(Theme &theme, const QVariantMap &json)
     return true;
 }
 
-void ThemePresets::rescaleFonts(Theme &theme, qreal factor)
+void ThemePresets::rescaleFonts(Theme &theme, qreal factor, qreal systemBodyPixels)
 {
-    publishFonts(theme, factor);
+    const bool follow = systemBodyPixels > 0 && g_fontBase.body > 0 && !g_fontBase.desktopSized;
+    publishFonts(theme, follow ? factor * systemBodyPixels / g_fontBase.body : factor);
 }
 
 void ThemePresets::setDark(Theme &theme, bool dark)
@@ -517,23 +522,6 @@ void ThemePresets::setFamilies(Theme &theme, const QString &family, const QStrin
 {
     if (!family.isEmpty()) theme.font()->m_family = family;
     if (!mono.isEmpty()) theme.font()->m_monoFamily = mono;
-}
-
-void ThemePresets::applyMotion(Theme &theme, bool reduced)
-{
-    ThemeMetrics *motion = theme.motion();
-    motion->rescale(1.0);
-    if (reduced) {
-        for (const QString &name : motion->names()) {
-            // Dwell times (reading time) and gestureIdle (wheel steps grouped
-            // into one edit) are not animation; reduced motion keeps them.
-            if (name != QStringLiteral("tooltipTimeout")
-                && name != QStringLiteral("toastTimeout")
-                && name != QStringLiteral("gestureIdle")) {
-                motion->insert(name, 0.0);
-            }
-        }
-    }
 }
 
 } // namespace QindaTK

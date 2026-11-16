@@ -25,6 +25,7 @@ class Density : public QObject {
     Q_PROPERTY(qreal scale READ scale NOTIFY changed)
     Q_PROPERTY(bool scaleFonts READ scaleFonts WRITE setScaleFonts NOTIFY changed)
     Q_PROPERTY(qreal textScale READ textScale WRITE setTextScale NOTIFY changed)
+    Q_PROPERTY(bool followSystemText READ followSystemText WRITE setFollowSystemText NOTIFY changed)
 
 public:
     enum Mode { Compact, Comfortable, Touch };
@@ -44,6 +45,11 @@ public:
     // Values are constrained to [0.5, 3.0]; non-finite values are ignored.
     [[nodiscard]] qreal textScale() const { return m_textScale; }
     void setTextScale(qreal textScale);
+    // Whether Theme sizes its type ramp from the desktop's application font
+    // (system_text.h, docs/theming.md#system-text). Default true; `textScale`
+    // multiplies the result either way.
+    [[nodiscard]] bool followSystemText() const { return m_followSystemText; }
+    void setFollowSystemText(bool follow);
 
     // A base metric scaled and rounded to whole pixels; `scaled` keeps the
     // fraction for callers that round themselves.
@@ -59,6 +65,9 @@ private:
     Mode m_mode = Compact;
     bool m_scaleFonts = false;
     qreal m_textScale = 1.0;
+    // AGENT-GUARD: append only. Hosts built against an older header read the
+    // members above through inline getters at their compiled offsets.
+    bool m_followSystemText = true;
 };
 
 } // namespace QindaTK

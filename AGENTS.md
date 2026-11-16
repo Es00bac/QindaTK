@@ -108,7 +108,7 @@ time, so re-run cmake after adding files.
 ## Repository map
 
 ```
-src/core/       C++: Theme/Density (theme*.cpp, density.cpp), Flex/Grid/Stack
+src/core/       C++: Theme/Density (theme*.cpp, density.cpp, system_text.cpp), Flex/Grid/Stack
                 (flex.cpp, grid.cpp, grid_tracks.cpp, stack.cpp,
                 layout_attached.*, layout_info.*), Icon (+icon_data.cpp, generated;
                 svg_path.cpp), DockModel (dock_model*.cpp)

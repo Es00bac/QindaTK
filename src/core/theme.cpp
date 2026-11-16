@@ -2,6 +2,7 @@
 #include "theme.h"
 
 #include "density.h"
+#include "system_text.h"
 #include "theme_presets.h"
 
 #include <QFile>
@@ -97,6 +98,18 @@ QString defaultFamily(bool mono)
 {
     return QFontDatabase::systemFont(mono ? QFontDatabase::FixedFont
                                           : QFontDatabase::GeneralFont).family();
+}
+
+// Which of the theme's two families are still the theme's own choice and so
+// follow the desktop (system_text.h). File-local like the font base in
+// theme_presets.cpp: Theme is one per process and its layout is public.
+FollowedFamily g_family;
+FollowedFamily g_monoFamily;
+
+void noteAuthoredFamilies(const QVariantMap &font, const QString &familyKey, const QString &monoKey)
+{
+    if (!font.value(familyKey).toString().isEmpty()) g_family.authored();
+    if (!font.value(monoKey).toString().isEmpty()) g_monoFamily.authored();
 }
 
 } // namespace
@@ -241,8 +254,11 @@ Theme::Theme(QObject *parent)
     m_font->m_monoFamily = defaultFamily(true);
     ThemePresets::installBaseMetrics(*this);
     ThemePresets::apply(*this, QStringLiteral("sloom-dark"));
+    g_family.presetApplied(m_font->m_family);
+    g_monoFamily.presetApplied(m_font->m_monoFamily);
     m_ramp->rebuild(*m_color);
     connect(Density::instance(), &Density::changed, this, &Theme::rescale);
+    connect(SystemText::instance(), &SystemText::changed, this, &Theme::rescale);
     rescale();
 }
 
@@ -283,6 +299,8 @@ bool Theme::applyPreset(const QString &id)
     if (!ThemePresets::apply(*this, id)) {
         return false;
     }
+    g_family.presetApplied(m_font->m_family);
+    g_monoFamily.presetApplied(m_font->m_monoFamily);
     finishUpdate();
     return true;
 }
@@ -320,9 +338,11 @@ void Theme::setFontFamilies(const QString &family, const QString &monoFamily)
 {
     if (!family.isEmpty()) {
         m_font->m_family = family;
+        g_family.authored();
     }
     if (!monoFamily.isEmpty()) {
         m_font->m_monoFamily = monoFamily;
+        g_monoFamily.authored();
     }
     finishUpdate();
 }
@@ -332,6 +352,8 @@ bool Theme::applyQst(const QVariantMap &tokens)
     if (!ThemePresets::applyQst(*this, tokens)) {
         return false;
     }
+    noteAuthoredFamilies(tokens.value(QStringLiteral("type")).toMap(),
+                         QStringLiteral("fontFamily"), QStringLiteral("monoFontFamily"));
     m_preset = QStringLiteral("qindaqt");
     finishUpdate();
     return true;
@@ -356,6 +378,8 @@ bool Theme::loadJson(const QString &json)
     if (!ThemePresets::applyJson(*this, document.object().toVariantMap())) {
         return false;
     }
+    noteAuthoredFamilies(document.object().value(QStringLiteral("font")).toObject().toVariantMap(),
+                         QStringLiteral("family"), QStringLiteral("monoFamily"));
     m_preset = QStringLiteral("file");
     finishUpdate();
     return true;
@@ -457,7 +481,17 @@ void Theme::finishUpdate()
     m_size->rescale(scale);
     const qreal densityScale = Density::instance()->scaleFonts()
         ? scale : 1.0;
-    ThemePresets::rescaleFonts(*this, densityScale * Density::instance()->textScale());
+    // AGENT-CONTRACT (D-364): unless the application opted out, `body` is the
+    // desktop's application font size and the rest of the ramp keeps its
+    // proportions; a family nobody authored follows the desktop too. Tokens
+    // from the QindaQt bridge already carry that size (theme_presets.cpp).
+    const SystemText *system = SystemText::instance();
+    const bool follow = Density::instance()->followSystemText() && system->available();
+    ThemePresets::rescaleFonts(*this, densityScale * Density::instance()->textScale(),
+                               follow ? system->pixelSize() : 0.0);
+    m_font->m_family = g_family.resolve(m_font->m_family, follow ? system->family() : QString());
+    m_font->m_monoFamily = g_monoFamily.resolve(m_font->m_monoFamily,
+                                                follow ? system->fixedFamily() : QString());
     // AGENT-CONTRACT: user text zoom keeps the authored density ladder, then
     // raises text-bearing row heights enough for the enlarged font. A smaller
     // zoom never shrinks Sloom's measured chrome. Recompute from base on every

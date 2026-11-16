@@ -20,7 +20,9 @@ struct ThemePresets final {
     static void applyRoles(Theme &theme, const QVariantMap &roles);
     static bool applyQst(Theme &theme, const QVariantMap &tokens);
     static bool applyJson(Theme &theme, const QVariantMap &json);
-    static void rescaleFonts(Theme &theme, qreal factor);
+    // `systemBodyPixels` > 0 makes `body` that size (before `factor`) and
+    // keeps the ramp's proportions; a ramp adopted from QST tokens ignores it.
+    static void rescaleFonts(Theme &theme, qreal factor, qreal systemBodyPixels = 0.0);
     static void applyMotion(Theme &theme, bool reduced);
 
     // Shims for the file-local helpers of theme_presets.cpp, which are not

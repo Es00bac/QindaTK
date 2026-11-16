@@ -96,6 +96,15 @@ void Density::setTextScale(qreal textScale)
     emit changed();
 }
 
+void Density::setFollowSystemText(bool follow)
+{
+    if (follow == m_followSystemText) {
+        return;
+    }
+    m_followSystemText = follow;
+    emit changed();
+}
+
 qreal Density::px(qreal value) const
 {
     return std::round(value * scale());

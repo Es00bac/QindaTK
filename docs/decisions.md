@@ -2728,3 +2728,37 @@ Logical-line reflow, OSC 8 hyperlinks, grapheme-cluster widths (mode 2027) and
 kitty graphics remain unsupported and are reported as such to programs.
 Tests: `tst_terminal_protocol` (tokenizer, key and status vectors) and
 `tst_terminal_agents` (PTY round trips).
+
+## D-364 — The type ramp follows the desktop's application font
+
+**Context.** The ramp was fixed pixels (12 px body, 10 px caption, 9 px
+micro) unless an application instantiated the QindaQt bridge *and* something
+in its process published QST tokens. On the owner's desktop the font is 13 pt
+and most QindaTK applications did neither: QQTerm, QindaArchive, QindaCode,
+QindaFirewall, QindaPortage, QindaSDR, QindaStream, QindaLlamaWatch, QQMPV
+and others kept 9–12 px text beside 17 px text everywhere else, whatever the
+Settings font size said. Wiring each application to the desktop's token
+publisher fixes one application at a time and leaves every new one broken by
+default.
+**Decision.** `Theme` sizes the ramp from `QGuiApplication::font()`, which
+every Qt platform theme (QindaQt's, KDE's, GNOME's, Windows', macOS') sets
+from the desktop's own preference. `body` becomes that font's logical pixel
+size and the other steps keep their proportion; families the theme chose
+itself follow too. `SystemText` (`src/core/system_text.h`) observes the font
+through an application-wide event filter, because a platform theme change
+re-initialises the application font and only sends `QEvent::ThemeChange` to
+windows. Reading the desktop's settings service from the toolkit was
+rejected: it would tie QindaTK to one desktop and to that service's schema.
+Following only on request (an opt-in property) was rejected because the
+defect is exactly that applications which do nothing are unreadable.
+**Consequences.** A 12 px application font (9 pt at 96 dpi, Qt's default on
+Windows and on a bare X11/Wayland session) leaves the measured Sloom ramp
+unchanged; a 10 pt desktop makes text 11% larger than before, and row
+heights rise with it (D-017). QST tokens already carry the desktop size, so a
+bridged ramp is not scaled again and bridged and unbridged applications show
+the same body size. `Tk.Density.followSystemText = false` opts one
+application out; `QINDATK_SYSTEM_TEXT=0|1` overrides per process. Headless
+platforms (`offscreen`, `minimal`) do not follow, which keeps every existing
+test and baseline independent of the host. `Density` and `Theme` keep their
+layouts apart from one appended `bool`; hosts need no rebuild. Literal pixel
+sizes in application QML still do not scale. Tests: `tst_system_text`.
