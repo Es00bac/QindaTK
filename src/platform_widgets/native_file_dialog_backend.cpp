@@ -29,7 +29,16 @@ void NativeFileDialogBackend::start(const QString &requestId, const FileDialogRe
     dialog->setAttribute(Qt::WA_DeleteOnClose, false);
     dialog->setWindowTitle(request.title);
     dialog->setMimeTypeFilters(request.mimeTypes);
-    if (request.initialUrl.isValid()) dialog->setDirectoryUrl(request.initialUrl);
+    if (request.initialUrl.isValid()) {
+        if (request.mode == FileDialogRequest::Mode::Save && request.initialUrl.isLocalFile()
+            && !QFileInfo(request.initialUrl.toLocalFile()).isDir()) {
+            const QFileInfo initial(request.initialUrl.toLocalFile());
+            dialog->setDirectory(initial.absolutePath());
+            dialog->selectFile(initial.fileName());
+        } else {
+            dialog->setDirectoryUrl(request.initialUrl);
+        }
+    }
     switch (request.mode) {
     case FileDialogRequest::Mode::Open:
         dialog->setAcceptMode(QFileDialog::AcceptOpen);

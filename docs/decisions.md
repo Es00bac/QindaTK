@@ -2777,3 +2777,14 @@ There is no fallback to the foreground key: it means something else.
 **Consequences.** Bridged applications show the desktop's green, amber and
 blue. `tst_theme::applyQstMapsRoles` pins the mapping with the published
 shape.
+
+## D-366 — Native save-file suggestions (2026-11-17)
+
+A local Save request whose initialUrl names a file selects its parent directory
+and suggested leaf separately. Passing a nonexistent file URL to setDirectoryUrl
+leaves QFileDialog in its working directory with a blank name. Existing directory
+URLs and other modes retain directory initialization. QindaWeb's native first-
+attachment fixture reproduced the defect on installed r25 at 100% and 150%;
+its owner authorized this isolated correction and Portage delivery.
+The native-file-dialog regression verifies parent, suggested name and cancellation;
+no file is created merely by opening the chooser. ABI and public protocol stay unchanged.
